@@ -413,7 +413,7 @@ document.querySelector('#app').innerHTML = `
             [ramenPhotos.dipping, '츠케멘', '소스에 찍어 먹는 츠케멘', '면의 식감이 또렷하게 살아나는'],
             [ramenPhotos.mixed, '마제소바', '국물 없이 비벼 먹는 마제소바', '꾸덕한 양념과 고소한 토핑'],
             [ramenPhotos.rich, '백탕', '진하고 묵직한 백탕', '오래 끓인 육수의 깊은 풍미']
-          ].map(([image,kind,title,copy]) => `<button class="today-card" data-toast="취향별 라멘 목록을 준비 중이에요"><span class="today-photo" style="--today:url('${image}')" aria-hidden="true"></span><span class="today-copy"><em>${kind}</em><strong>${title}</strong><small>${copy}</small></span></button>`).join('')}
+          ].map(([image,kind,title,copy]) => `<button class="today-card" data-taste-kind="${kind}"><span class="today-photo" style="--today:url('${image}')" aria-hidden="true"></span><span class="today-copy"><em>${kind}</em><strong>${title}</strong><small>${copy}</small></span></button>`).join('')}
         </div>
       </section>
       <div class="divider"></div>
@@ -579,6 +579,7 @@ document.querySelector('#app').innerHTML = `
     ${Dialog({ id: 'delete-dialog', title: '정말 탈퇴할까요?', body: '저장한 일정과 취향 기록이 모두 삭제되며 되돌릴 수 없어요.', confirmLabel: '탈퇴하기' })}
     ${Dialog({ id: 'login-required-dialog', title: '로그인이 필요해요', body: '저장과 좋아요는 로그인 후 이용할 수 있어요.', confirmLabel: '로그인' })}
     ${Dialog({ id: 'content-detail-dialog', title: '상세 정보', body: '내용을 불러왔어요.', confirmLabel: '확인', cancelLabel: '닫기' })}
+    ${Dialog({ id: 'taste-results-dialog', title: '먹고 싶은 라멘', body: '취향에 맞는 예시 메뉴를 골라보세요.', confirmLabel: '확인', cancelLabel: '닫기' })}
     <aside class="notification-panel" hidden aria-label="알림 패널"><header><h2>알림</h2><button type="button" data-clear-notifications>모두 지우기</button><button type="button" data-close-notifications aria-label="알림 닫기">${icon('close', 24)}</button></header><div class="notification-list"></div></aside>
     ${Toast()}
   </main>
@@ -833,7 +834,7 @@ function applySheetModeContent(baseMatch) {
   }
   const match = document.querySelector('.store-match');
   const numericBase = Number.isFinite(baseMatch) ? baseMatch : Number(match?.dataset.baseMatch);
-  if (match && Number.isFinite(numericBase)) match.textContent = `취향 ${Math.min(99, numericBase + sheet.matchOffset)}% 일치`;
+  if (match && Number.isFinite(numericBase)) match.textContent = `취향 ${Math.min(99, numericBase)}% 일치`;
 }
 
 function syncModeControls() {
@@ -967,6 +968,7 @@ const prototypeScreen = document.querySelector('.prototype-screen');
 const prototypeImage = document.querySelector('.prototype-image');
 const prototypeHotspots = document.querySelector('.prototype-hotspots');
 const prototypeNav = document.querySelector('.prototype-nav');
+prototypeNav.hidden = true;
 const prototypeCanvas = document.querySelector('.prototype-canvas');
 const liveMapScreen = document.querySelector('.live-map-screen');
 const liveRatalkScreen = document.querySelector('.live-ratalk-screen');
@@ -1186,6 +1188,8 @@ function showStoreSheet() {
 }
 
 function openTasteEditor() {
+  liveMapScreen.scrollLeft = 0;
+  phoneScreen.classList.add('taste-editing');
   if (appState.tasteEdit?.choices) {
     document.querySelectorAll('.taste-pills button').forEach((button) => {
       const selected = appState.tasteEdit.choices.includes(button.textContent.trim());
@@ -1198,6 +1202,7 @@ function openTasteEditor() {
 }
 
 function closeTasteEditor(saved = false) {
+  phoneScreen.classList.remove('taste-editing');
   tasteModal.classList.remove('visible');
   window.setTimeout(() => { tasteModal.hidden = true; }, 240);
   if (saved) showToast('취향을 지도 추천에 반영했어요');
@@ -1289,6 +1294,55 @@ function renderMyView(name) {
   setupSnapCarousel(liveMyScreen.querySelector('.my-plates > div'), { itemSelector: ':scope > button' });
 }
 
+const tasteEventIds = {
+  '청탕': ['yuzu-koharu', 'jun-limited', 'shikou-guest'],
+  '츠케멘': ['banrai-week'],
+  '마제소바': [],
+  '백탕': ['koharu-chicken']
+};
+const eventMapQueries = {
+  'jun-limited': '서울 합정 멘야준',
+  'akari-miso': '서울 망원 아카리 라멘',
+  'yuzu-koharu': '서울 연남 유즈시오',
+  'banrai-week': '서울 마포 반라이',
+  'shikou-guest': '서울 성수 라멘바 시코우',
+  'koharu-chicken': '서울 신촌 코하루',
+  'past-clear': '서울 홍대 하쿠텐',
+  'past-salt': '서울 신촌 시오한입'
+};
+function openTasteResults(kind, restore = false) {
+  const dialog = document.getElementById('taste-results-dialog');
+  if (!restore) appState.tasteScroll = document.querySelector('.experience-shell').scrollTop;
+  appState.tasteKind = Object.hasOwn(tasteEventIds, kind) ? kind : '청탕';
+  const candidates = activeEventCatalog.filter((item) => tasteEventIds[appState.tasteKind].includes(item.id));
+  dialog.querySelector('h2').textContent = `${appState.tasteKind} 메뉴 찾아보기`;
+  dialog.querySelector('p').textContent = '예시 일정·메뉴예요. 실제 운영과 메뉴는 방문 전 매장 공지를 확인해 주세요.';
+  let results = dialog.querySelector('.taste-results');
+  if (!results) {
+    results = document.createElement('div');
+    results.className = 'taste-results';
+    dialog.querySelector('p').after(results);
+  }
+  results.innerHTML = `<nav class="taste-result-filters" aria-label="라멘 타입">${Object.keys(tasteEventIds).map((label) => `<button type="button" data-taste-kind="${label}" aria-pressed="${label === appState.tasteKind}">${label}</button>`).join('')}</nav>${candidates.length ? candidates.map((item) => `<button type="button" class="taste-result-card" data-taste-event="${item.id}"><img src="${item.image}" alt="${item.title} 라멘"><span><small>서울 ${item.place} · ${shortDate(item.date)} ${item.time}</small><strong>${item.title}</strong><span>${item.detail}</span><em>방문 정보 보기 →</em></span></button>`).join('') : '<div class="taste-result-empty"><strong>지금은 등록된 마제소바 일정이 없어요.</strong><p>다른 라멘 타입을 고르면 현재 확인할 수 있는 예시 메뉴를 볼 수 있어요.</p></div>'}`;
+  openDialog('taste-results-dialog');
+  dialog.querySelector('.ui-dialog__panel').scrollTop = 0;
+}
+phoneScreen.addEventListener('click', (event) => {
+  const kind = event.target.closest('[data-taste-kind]');
+  if (kind) return openTasteResults(kind.dataset.tasteKind, Boolean(kind.closest('.taste-results')));
+  const candidate = event.target.closest('[data-taste-event]');
+  if (candidate) {
+    appState.selectedEventId = candidate.dataset.tasteEvent;
+    closeDialog(document.getElementById('taste-results-dialog'));
+    openPrototype('calendarDetail', { origin: 'taste' });
+    liveCalendarScreen.scrollTop = 0;
+  }
+});
+document.addEventListener('keydown', (event) => {
+  const dialog = document.getElementById('taste-results-dialog');
+  if (event.key === 'Escape' && !dialog.hidden) closeDialog(dialog);
+});
+
 function openDialog(id) {
   const dialog = document.getElementById(id);
   dialog.hidden = false;
@@ -1312,7 +1366,7 @@ const calendarUpcoming = calendarItems.filter((item) => item.date > today);
 const calendarRows = () => calendarUpcoming.map((item) => {
   const diff = Math.ceil((item.date - today) / 86400000);
   const active = appState.savedEventIds.includes(item.id);
-  return `<article class="calendar-row" data-calendar-id="${item.id}" data-tier="${ddayTier(diff)}"><time><strong class="schedule-dday">D-${diff}</strong><small class="schedule-date">${shortDate(item.date)}</small></time><button type="button" data-calendar-route="calendarDetail"><strong>${item.title}</strong><span><i class="type-badge" data-type="${item.type}">${eventTypeLabels[item.type] || '팝업'}</i>${item.shop.includes(eventTypeLabels[item.type] || '팝업') ? '' : `${item.shop} | `}서울 · ${item.place}</span></button><button type="button" class="calendar-save ${active ? 'active' : ''}" aria-label="${item.title} 저장" aria-pressed="${active}">${icon('bookmark',20)}</button></article>`;
+  return `<article class="calendar-row" data-calendar-id="${item.id}" data-tier="${ddayTier(diff)}"><time><strong class="schedule-dday">D-${diff}</strong><small class="schedule-date">${shortDate(item.date)}</small></time><button type="button" data-calendar-route="calendarDetail"><strong>${item.title}</strong><span><i class="type-badge" data-type="${item.type}">${eventTypeLabels[item.type] || '팝업'}</i>${item.shop.includes(eventTypeLabels[item.type] || '팝업') ? '' : `${item.shop} | `}서울 · ${item.place}</span><small class="calendar-flavor">${item.detail}</small></button><button type="button" class="calendar-save ${active ? 'active' : ''}" aria-label="${item.title} 저장" aria-pressed="${active}">${icon('bookmark',20)}</button></article>`;
 }).join('');
 function renderCalendarView(name) {
   if (name === 'calendar') {
@@ -1325,13 +1379,21 @@ function renderCalendarView(name) {
   } else {
     const item = eventCatalog.find((event) => event.id === appState.selectedEventId) || eventCatalog[0];
     const detailSaved = appState.savedEventIds.includes(item.id);
-    liveCalendarScreen.innerHTML = `<article class="calendar-detail" data-calendar-id="${item.id}"><header style="--detail:url('${item.image}')">${screenChrome()}<button type="button" data-calendar-route="calendar" aria-label="뒤로">${icon('back', 24)}</button><button type="button" class="calendar-save ${detailSaved ? 'active' : ''}" aria-label="저장" aria-pressed="${detailSaved}">${icon('bookmark',24)}</button></header><section><span class="pill dark">${item.shop}</span><h1>${item.title}</h1><h2>${shortDate(item.date)} ${item.time}</h2><p>서울 ${item.place} · ${item.detail}</p><h3>대표 메뉴</h3><dl><div><dt>${item.title.includes('츠케멘') ? '특제 츠케멘' : '오늘의 한정 라멘'}</dt><dd>16,000 원</dd></div><div><dt>추가 토핑</dt><dd>3,000 원</dd></div></dl><div class="calendar-detail-actions">${Button({label:'가게 지도에서 보기',variant:'secondary',attributes:{'data-calendar-route':'map'}})}${Button({label:`${icon('bookmark', 20)} <span>${detailSaved ? '저장됨' : '일정 저장하기'}</span>`,attributes:{'data-save-detail':true,'aria-pressed':String(detailSaved)}})}</div></section></article>`;
+    liveCalendarScreen.innerHTML = `<article class="calendar-detail" data-calendar-id="${item.id}"><header style="--detail:url('${item.image}')">${screenChrome()}<button type="button" ${appState.eventOrigin === 'taste' ? 'data-taste-back' : 'data-calendar-route="calendar"'} aria-label="뒤로">${icon('back', 24)}</button><button type="button" class="calendar-save ${detailSaved ? 'active' : ''}" aria-label="저장" aria-pressed="${detailSaved}">${icon('bookmark',24)}</button></header><section><span class="pill dark">${item.shop}</span><h1>${item.title}</h1><h2>${shortDate(item.date)} ${item.time}</h2><p>서울 ${item.place} · ${item.detail}</p><p class="demo-event-notice">예시 일정·가격입니다. 방문 전 매장 공지와 영업 정보를 확인해 주세요.</p><h3>대표 메뉴</h3><dl><div><dt>${item.title.includes('츠케멘') ? '특제 츠케멘' : '오늘의 한정 라멘'}</dt><dd>16,000 원</dd></div><div><dt>추가 토핑</dt><dd>3,000 원</dd></div></dl><div class="calendar-detail-actions"><a class="ui-button ui-button--secondary event-map-link" href="https://map.naver.com/p/search/${encodeURIComponent(eventMapQueries[item.id] || `서울 ${item.place} ${item.title}`)}" target="_blank" rel="noopener noreferrer">지도에서 매장 검색 ↗</a>${Button({label:`${icon('bookmark', 20)} <span>${detailSaved ? '저장됨' : '일정 저장하기'}</span>`,attributes:{'data-save-detail':true,'aria-pressed':String(detailSaved)}})}</div></section></article>`;
   }
   syncModeControls();
   setupSnapCarousel(liveCalendarScreen.querySelector('.calendar-heroes'), { itemSelector: ':scope > button' });
 }
 
 liveCalendarScreen.addEventListener('click',(event)=>{
+  if (event.target.closest('[data-taste-back]')) {
+    closePrototype();
+    requestAnimationFrame(() => {
+      document.querySelector('.experience-shell').scrollTo({ top: appState.tasteScroll || 0, behavior: 'instant' });
+      openTasteResults(appState.tasteKind, true);
+    });
+    return;
+  }
   const routeTarget = event.target.closest('[data-calendar-route]');
   const route = routeTarget?.dataset.calendarRoute;
   if (route) {
@@ -1487,9 +1549,10 @@ liveRatalkSub.addEventListener('submit', (event) => {
   showToast('글을 올렸어요.');
 });
 
-function openPrototype(name) {
+function openPrototype(name, { origin = 'calendar' } = {}) {
   const screen = prototypeScreens[name];
   if (!screen) return;
+  if (name === 'calendarDetail') appState.eventOrigin = origin;
   prototypeScreen.dataset.screen = name;
   prototypeScreen.setAttribute('aria-hidden', 'false');
   prototypeScreen.inert = false;
@@ -1563,6 +1626,7 @@ function openPrototype(name) {
 }
 
 function closePrototype() {
+  prototypeNav.hidden = true;
   prototypeScreen.setAttribute('aria-hidden', 'true');
   prototypeScreen.inert = true;
   document.body.classList.remove('prototype-open');
@@ -1655,7 +1719,7 @@ document.querySelectorAll('.ui-dialog').forEach((dialog) => {
   }));
   dialog.querySelector('[data-dialog-confirm]').addEventListener('click', () => {
     closeDialog(dialog);
-    if (dialog.id === 'content-detail-dialog') {
+    if (['content-detail-dialog', 'taste-results-dialog'].includes(dialog.id)) {
       return;
     } else if (dialog.id === 'login-required-dialog') {
       openPrototype('loginVisual');
