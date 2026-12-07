@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "echo skip-install",
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist"
+}
