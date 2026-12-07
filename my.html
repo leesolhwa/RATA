@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RATA · 마이</title>
+  <link rel="icon" href="images/symbol-white.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="gnb">
+    <a class="logo" href="index.html"><img src="images/logo-ink.svg" alt="RATA"></a>
+    <div class="gnb__right">
+      <div class="mode" role="group" aria-label="모드"><button type="button" data-mode="light">라이트</button><button type="button" data-mode="rata">라타</button></div>
+      <a class="bell" href="#" aria-label="알림"><svg class="ico"><use href="images/icons.svg#bell"/></svg></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="profile">
+      <div class="profile__avatar"><img src="images/symbol-white.svg" alt=""></div>
+      <div style="flex:1">
+        <h1 class="h2">꾸덕한 이케멘</h1>
+        <p class="meta-row"><span class="badge badge--live">라타 Lv.3</span> 츠케멘 러버</p>
+      </div>
+      <a class="chip" href="#">설정</a>
+    </section>
+
+    <ul class="stats">
+      <li><b>8</b><span class="meta">다녀온 매장</span></li>
+      <li><b>12</b><span class="meta">내 한 그릇</span></li>
+      <li><b>5</b><span class="meta">저장</span></li>
+    </ul>
+
+    <section class="my-taste">
+      <div class="section__head"><h2 class="h3" style="font-size:18px">내 취향</h2><a class="more" href="#" style="color:#fff">편집<svg class="ico"><use href="images/icons.svg#next"/></svg></a></div>
+      <p style="margin:var(--sp-3) 0 var(--sp-4); font-weight:500">진하고 꾸덕한 국물을 찍어 먹는 편이에요</p>
+      <div class="chips"><span class="chip">해산물</span><span class="chip">간장(쇼유)</span><span class="chip">돈코츠</span><span class="chip">소스에 찍어 먹기</span><span class="chip">구수하고 짭짤한</span></div>
+    </section>
+
+    <section class="section" style="padding-top:var(--sp-8)">
+      <div class="section__head"><h2 class="h2">최근 한 그릇</h2><a class="more" href="#">전체보기<svg class="ico"><use href="images/icons.svg#next"/></svg></a></div>
+      <ul class="thumbs">
+        <li><img src="images/tsukemen.jpg" alt="츠케멘"><span class="score"><svg class="ico-s"><use href="images/icons.svg#star"/></svg>4.5</span></li>
+        <li><img src="images/shio.jpg" alt="시오 라멘"><span class="score"><svg class="ico-s"><use href="images/icons.svg#star"/></svg>4.0</span></li>
+        <li><img src="images/spicy.jpg" alt="카라 미소"><span class="score"><svg class="ico-s"><use href="images/icons.svg#star"/></svg>3.5</span></li>
+      </ul>
+    </section>
+
+    <nav class="menu-list" aria-label="마이 메뉴">
+      <a href="#"><svg class="ico"><use href="images/icons.svg#bookmark"/></svg><span class="label">저장 목록</span><span class="val">매장 3 · 일정 2</span><svg class="ico" style="color:var(--text-disabled)"><use href="images/icons.svg#next"/></svg></a>
+      <a href="#"><svg class="ico"><use href="images/icons.svg#calendar"/></svg><span class="label">저장한 일정 알림</span><span class="val">켜짐</span><svg class="ico" style="color:var(--text-disabled)"><use href="images/icons.svg#next"/></svg></a>
+      <a href="#"><svg class="ico"><use href="images/icons.svg#bell"/></svg><span class="label">알림 설정</span><svg class="ico" style="color:var(--text-disabled)"><use href="images/icons.svg#next"/></svg></a>
+      <a href="login.html"><svg class="ico"><use href="images/icons.svg#user"/></svg><span class="label">로그인 · 계정</span><span class="val">카카오 연결됨</span><svg class="ico" style="color:var(--text-disabled)"><use href="images/icons.svg#next"/></svg></a>
+    </nav>
+  </main>
+
+  <nav class="tabbar" aria-label="하단 메뉴">
+    <button class="to-top" type="button" data-top aria-label="맨 위로"><svg class="ico"><use href="images/icons.svg#back"/></svg></button>
+    <a href="index.html"><svg class="ico"><use href="images/icons.svg#home"/></svg>메인</a>
+    <a href="schedule.html"><svg class="ico"><use href="images/icons.svg#calendar"/></svg>일정</a>
+    <a href="store.html"><svg class="ico"><use href="images/icons.svg#map"/></svg>지도</a>
+    <a href="talk.html"><svg class="ico"><use href="images/icons.svg#chat"/></svg>라톡</a>
+    <a href="my.html" aria-current="page"><svg class="ico"><use href="images/icons.svg#user"/></svg>마이</a>
+  </nav>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

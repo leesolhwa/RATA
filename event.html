@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RATA · 행사 상세</title>
+  <link rel="icon" href="images/symbol-white.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="ctx">
+    <a href="schedule.html" aria-label="뒤로"><svg class="ico"><use href="images/icons.svg#back"/></svg></a>
+    <h1>행사 상세</h1>
+    <div class="ctx__actions">
+      <svg class="ico"><use href="images/icons.svg#share"/></svg>
+      <button type="button" data-bookmark="yuzushio-koharu" aria-label="저장"><svg class="ico"><use href="images/icons.svg#bookmark"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="cover"><img src="images/shoyu.jpg" alt="유즈시오 콜라보 라멘"><span class="cover__count">1 / 3</span></div>
+
+    <article class="detail">
+      <div class="chips">
+        <span class="badge badge--soon">D−1</span><span class="badge">콜라보</span><span class="badge">선착순 120그릇</span>
+      </div>
+      <h2 class="h1" style="font-size:28px; margin-top:var(--sp-3)">유즈시오 × 코하루</h2>
+      <p style="color:var(--text-secondary); margin-top:4px">유자 향을 더한 맑은 육수와 수제면, 하루만 여는 콜라보</p>
+
+      <ul class="info-box">
+        <li><svg class="ico"><use href="images/icons.svg#clock"/></svg><p><b>12.8 (화) 12:00 – 20:00</b><span class="meta">재료 소진 시 조기 마감</span></p></li>
+        <li><svg class="ico"><use href="images/icons.svg#pin"/></svg><p><b>서울 마포구 연희로1길 36</b><span class="meta">연남 · 홍대입구역 3번 출구 7분</span></p></li>
+        <li><svg class="ico"><use href="images/icons.svg#user-group"/></svg><p><b>라타 132명 관심</b><span class="meta">오픈 30분 전 대기 시작 추천</span></p></li>
+      </ul>
+
+      <h3 class="h2" style="margin-top:var(--sp-8)">대표 메뉴</h3>
+      <div class="menu-card">
+        <img src="images/shio.jpg" alt="">
+        <div class="menu-card__body">
+          <b>오늘의 한정 유즈시오</b>
+          <p class="meta ecard__title" style="font-size:13px;font-weight:400;margin:0">닭 청탕 · 유자 시오 타레 · 수제 세면</p>
+        </div>
+        <span class="menu-card__price">16,000원</span>
+      </div>
+      <p class="meta" style="margin-top:var(--sp-4)">추가 토핑 차슈 2장 3,000원 · 공식 안내 확인 ↗ · 업데이트 12.7</p>
+    </article>
+  </main>
+
+  <div class="bottom-cta">
+    <a class="btn btn--line" href="store.html">지도에서 보기</a>
+    <button class="btn btn--point" type="button" data-need-login>일정 저장</button>
+  </div>
+</div>
+<div class="modal" data-modal hidden role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="modal__dim" data-close></div>
+  <div class="modal__sheet">
+    <button class="modal__close" type="button" data-close aria-label="닫기"><svg class="ico"><use href="images/icons.svg#close"/></svg></button>
+    <h2 class="h2" id="login-title">로그인하고 일정을 저장하세요</h2>
+    <p class="meta">저장한 일정은 하루 전에 알림으로 알려드려요.</p>
+    <div class="modal__btns">
+      <button class="btn btn--kakao" type="button" data-login>K&nbsp;&nbsp;카카오로 계속하기</button>
+      <button class="btn btn--line" type="button" data-close>다음에 할게요</button>
+    </div>
+  </div>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,14 +1,9 @@
 {
-  "name": "rata-mobile",
+  "name": "rata-mobile-web",
   "private": true,
-  "version": "1.0.0",
-  "type": "module",
+  "version": "2.0.0",
+  "description": "RATA K-브랜드 리뉴얼 모바일웹 MVP (HTML · CSS · JavaScript)",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
-  },
-  "devDependencies": {
-    "vite": "^7.1.9"
+    "build": "node build.mjs"
   }
 }
